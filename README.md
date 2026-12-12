@@ -15,7 +15,7 @@ flutter test
 flutter build apk --release
 ```
 
-Готовый APK: [build/app/outputs/flutter-apk/app-release.apk](build/app/outputs/flutter-apk/app-release.apk) после сборки (или готовый файл в [Releases](https://github.com/IvannkisFM/tilkayo-clicker/releases)). Локальная release-сборка подписана отладочным ключом для установки на телефон.
+После сборки APK появляется в `build/app/outputs/flutter-apk/app-release.apk`; готовый файл также лежит в [Releases](https://github.com/IvannkisFM/tilkayo-clicker/releases). Локальная release-сборка подписана отладочным ключом для установки на телефон.
 
 ## Решения по брифу
 
