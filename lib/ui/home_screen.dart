@@ -8,6 +8,7 @@ import '../logic/upgrades_catalog.dart';
 import 'pages/game_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/shop_page.dart';
+import 'pages/skins_page.dart';
 import 'pages/upgrades_page.dart';
 import 'widgets/autoclicker_dialog.dart';
 import 'widgets/coin_pill.dart';
@@ -53,7 +54,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.didChangeDependencies();
     if (_imageRequested) return;
     _imageRequested = true;
-    precacheImage(const AssetImage(GameConstants.catAsset), context)
+    final skin = GameConstants.skins[_game.selectedSkin];
+    precacheImage(AssetImage(skin?.$1 ?? GameConstants.catAsset), context)
         .whenComplete(() => widget.onImageReady?.call());
   }
 
@@ -182,6 +184,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       enabled: _tab == 1,
                       child: UpgradesPage(key: _upgradesKey)),
                   TickerMode(enabled: _tab == 2, child: const ShopPage()),
+                  TickerMode(enabled: _tab == 3, child: const SkinsPage()),
                 ],
               ),
             ),
@@ -197,6 +200,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 icon: Icon(Icons.trending_up), label: AppStrings.tabUpgrades),
             NavigationDestination(
                 icon: Icon(Icons.storefront), label: AppStrings.tabShop),
+            NavigationDestination(
+                icon: Icon(Icons.checkroom), label: AppStrings.tabSkins),
           ],
         ),
       );

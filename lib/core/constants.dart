@@ -1,7 +1,10 @@
 abstract final class GameConstants {
   static const catAsset = 'assets/images/tilkayo_cat.png';
-  static const fontFamily = 'Nunito';
-  static const appVersion = '1.0.0';
+  static const christmasSkinId = 'christmas';
+  static const defaultSkin = 'default';
+  static const fontFamily = 'VippClass';
+  static const fontFamilyFallback = 'Nunito';
+  static const appVersion = '0.2.0';
   static const minAppHitSize = 48.0;
   static const maxNameLength = 16;
 
@@ -82,31 +85,50 @@ abstract final class GameConstants {
 
   static const goldenPaw = 'golden_paw';
   static const purrStorm = 'purr_storm';
-  static const catNap = 'cat_nap';
   static const luckyWhisker = 'lucky_whisker';
   static const goldenPawMultiplier = 10;
   static const purrStormMultiplier = 3;
-  static const catNapIncomeMinutes = 30;
-  static const catNapIncomeTime = Duration(minutes: catNapIncomeMinutes);
   static const buffDurationPerLevel = 0.10;
   static const maxBuffDuration = Duration(minutes: 30);
   static const buffs = <String, (int, Duration)>{
-    goldenPaw: (5, Duration(seconds: 60)),
-    purrStorm: (10, Duration(seconds: 300)),
-    catNap: (8, Duration.zero),
-    luckyWhisker: (15, Duration(seconds: 30)),
+    goldenPaw: (10, Duration(seconds: 60)),
+    purrStorm: (20, Duration(seconds: 300)),
+    luckyWhisker: (30, Duration(seconds: 30)),
   };
 
-  static const sparks = 'sparks';
-  static const hearts = 'hearts';
-  static const bubbles = 'bubbles';
-  static const stars = 'stars';
-  static const effects = <String, ({int price, bool inTopazes})>{
-    sparks: (price: 0, inTopazes: false),
-    hearts: (price: 2000, inTopazes: false),
-    bubbles: (price: 4000, inTopazes: false),
-    stars: (price: 6, inTopazes: true),
+  // Скины Тилкайо: id -> (файл, редкость, участвует в роллах).
+  static const skinCommon = 'common';
+  static const skinUncommon = 'uncommon';
+  static const skinEpic = 'epic';
+  static const skinLegendary = 'legendary';
+  static const skinEvent = 'event';
+  static const skins = <String, (String, String, bool)>{
+    defaultSkin: ('assets/skins/default.png', skinCommon, false),
+    'fried': ('assets/skins/fried.png', skinCommon, true),
+    'schoolboy': ('assets/skins/schoolboy.png', skinCommon, true),
+    'spanish': ('assets/skins/spanish.png', skinUncommon, true),
+    'femboy': ('assets/skins/femboy.png', skinUncommon, true),
+    'evangelion': ('assets/skins/evangelion.png', skinUncommon, true),
+    'boss': ('assets/skins/boss.png', skinEpic, true),
+    'troll_boss': ('assets/skins/troll_boss.png', skinEpic, true),
+    'maid': ('assets/skins/maid.png', skinEpic, true),
+    'shawarma': ('assets/skins/shawarma.png', skinEpic, true),
+    'egoist': ('assets/skins/egoist.png', skinEpic, true),
+    'golden_boss': ('assets/skins/golden_boss.png', skinLegendary, true),
+    'christmas': ('assets/skins/christmas.png', skinEvent, false),
   };
+
+  // Ролл редкости: цена в топазах и вес выпадения.
+  static const rollPrices = <String, int>{
+    skinCommon: 10,
+    skinUncommon: 20,
+    skinEpic: 30,
+    skinLegendary: 80,
+  };
+  static const duplicateRefundPercent = 75;
+
+  // Праздничный скин можно забрать до этой даты включительно (локальное время).
+  static const christmasLastDay = '2027-01-01T23:59:59';
 
   static const maxCps = 20;
   static const autoclickerWindowMs = 1000;

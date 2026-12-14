@@ -46,3 +46,5 @@ app.*.map.json
 
 # Local source art (duplicate of assets/images/tilkayo_cat.png)
 /Airbrush-*.png
+# Исходники скинов до конвертации в assets/skins/
+/скины/

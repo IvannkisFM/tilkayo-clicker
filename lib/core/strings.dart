@@ -62,8 +62,8 @@ abstract final class AppStrings {
   static String autoUpgrade(String amount) => '$amount / сек';
   static String tapBonus(int percent) => '+$percent% за тап';
   static String offlineEfficiency(int percent) => '$percent% оффлайн';
-  static String incomeMultiplier(String amount) => '×$amount к доходу';
-  static String critMultiplier(int amount) => '×$amount крит';
+  static String incomeMultiplier(String amount) => 'x$amount к доходу';
+  static String critMultiplier(int amount) => 'x$amount крит';
   static String offlineHours(int hours) => '$hours ч оффлайн';
   static String durationBonus(int percent) => '+$percent% времени';
 
@@ -77,36 +77,56 @@ abstract final class AppStrings {
   static const buffActivate = 'Активировать';
   static const buffExtend = 'Продлить';
   static const buffActive = 'Активно';
-  static const noAutopaw = 'Сначала купи Автолапку';
-  static const instant = 'Моментально';
   static const buffNames = <String, String>{
     GameConstants.goldenPaw: 'Золотая лапка',
     GameConstants.purrStorm: 'Мурчащий шторм',
-    GameConstants.catNap: 'Кошачий сон',
     GameConstants.luckyWhisker: 'Удача Тилкайо',
   };
   static const buffDescriptions = <String, String>{
     GameConstants.goldenPaw:
-        '×${GameConstants.goldenPawMultiplier} коинов за тап',
+        'x${GameConstants.goldenPawMultiplier} коинов за тап',
     GameConstants.purrStorm:
-        '×${GameConstants.purrStormMultiplier} ко всему доходу: тап и авто',
-    GameConstants.catNap:
-        'Сразу начисляет ${GameConstants.catNapIncomeMinutes} минут базового автодохода',
+        'x${GameConstants.purrStormMultiplier} ко всему доходу: тап и авто',
     GameConstants.luckyWhisker: '100% шанс крита',
   };
   static String buffTimeLeft(String time) => '$buffActive · $time';
   static String buffChip(String name, String timer) => '$name · $timer';
 
-  static const effectsTitle = 'Эффекты тапа';
-  static const effectBuy = buy;
-  static const effectSelected = 'Выбрано';
-  static const effectSelect = 'Выбрать';
-  static const effectNames = <String, String>{
-    GameConstants.sparks: 'Искры',
-    GameConstants.hearts: 'Сердечки',
-    GameConstants.bubbles: 'Пузыри',
-    GameConstants.stars: 'Звёздочки',
+  static const tabSkins = 'Скины';
+  static const skinsTitle = 'Скины Тилкайо';
+  static const rollSection = 'Ролл скина';
+  static const skinsCollection = 'Коллекция';
+  static const rollButton = 'Крутить';
+  static const rollAgain = 'Крутить ещё';
+  static const close = 'Закрыть';
+  static const rarityNames = <String, String>{
+    GameConstants.skinCommon: 'Обычный',
+    GameConstants.skinUncommon: 'Необычный',
+    GameConstants.skinEpic: 'Эпический',
+    GameConstants.skinLegendary: 'Легендарный',
+    GameConstants.skinEvent: 'Праздничный',
   };
+  static const skinNames = <String, String>{
+    GameConstants.defaultSkin: 'Классический',
+    'fried': 'Жареный',
+    'schoolboy': 'Школьник',
+    'spanish': 'Испанский колонизатор',
+    'femboy': 'Фембой',
+    'evangelion': 'Евангелион',
+    'boss': 'Босс',
+    'troll_boss': 'Тролль босс',
+    'maid': 'Горничная',
+    'shawarma': 'Шаурма',
+    'egoist': 'Эгоист',
+    'golden_boss': 'Золотой босс',
+    'christmas': 'Рождественский',
+  };
+  static String rollResult(String skin) => 'Выпал: $skin!';
+  static String rollRefund(int amount) =>
+      'Дубликат: возвращено $amount ${_plural(amount, 'топаз', 'топаза', 'топазов')} (${GameConstants.duplicateRefundPercent}%)';
+  static const christmasClaim = 'Забрать';
+  static const christmasGone = 'Раздача закончилась 2 января';
+  static const christmasUntil = 'Бесплатно до 2 января';
 
   static const catNameLabel = 'Имя кота';
   static const catNameHint = 'Тилкайо';

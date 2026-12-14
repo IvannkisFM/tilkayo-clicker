@@ -5,10 +5,8 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../core/strings.dart';
 import '../../logic/buffs_catalog.dart';
-import '../../logic/effects_catalog.dart';
 import '../../logic/game_controller.dart';
 import '../widgets/buff_card.dart';
-import '../widgets/effect_card.dart';
 
 class ShopPage extends StatelessWidget {
   const ShopPage({super.key});
@@ -16,7 +14,6 @@ class ShopPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final heading = Theme.of(context).textTheme.headlineSmall;
-    final effects = effectsCatalog.values.toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
@@ -28,22 +25,6 @@ class ShopPage extends StatelessWidget {
         const SizedBox(height: 12),
         for (final buff in buffsCatalog.values) ...[
           BuffCard(buff: buff),
-          const SizedBox(height: 12),
-        ],
-        const SizedBox(height: 12),
-        Text(AppStrings.effectsTitle, style: heading),
-        const SizedBox(height: 12),
-        for (var index = 0; index < effects.length; index += 2) ...[
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: EffectCard(effect: effects[index])),
-                const SizedBox(width: 12),
-                Expanded(child: EffectCard(effect: effects[index + 1])),
-              ],
-            ),
-          ),
           const SizedBox(height: 12),
         ],
       ],

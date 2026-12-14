@@ -139,47 +139,81 @@ void main() {
     });
   }
 
-  test('exchange and cosmetics use the chosen currency and persist selection',
-      () async {
+  test('exchange converts coins and never overspends', () async {
     final insufficient = await open(initial.copyWith(coins: 2999));
     expect(insufficient.exchangeTopaz(GameConstants.exchangeSingle), 0);
-    expect(insufficient.canBuyOrSelectEffect(GameConstants.stars), isFalse);
     insufficient.onAppPaused();
     await Future<void>.delayed(Duration.zero);
 
     final game = await open(initial.copyWith(coins: 10000, topazes: 3));
-    expect(game.buyOrSelectEffect(GameConstants.hearts), isTrue);
-    expect(game.buyOrSelectEffect(GameConstants.bubbles), isTrue);
-    expect(game.buyOrSelectEffect(GameConstants.sparks), isTrue);
-    expect(game.coins, 4000);
     expect(game.exchangeTopaz(GameConstants.exchangeBulk), 0);
     expect(game.exchangeTopaz(GameConstants.exchangeSingle), 1);
-    expect(game.coins, 1000);
+    expect(game.coins, 7000);
+    expect(game.topazes, 4);
     game.onAppPaused();
     await Future<void>.delayed(Duration.zero);
 
     final max = await open(initial.copyWith(coins: 10000, topazes: 3));
     expect(max.exchangeTopaz(GameConstants.exchangeMax), 3);
     expect(max.coins, 1000);
-    expect(max.buyOrSelectEffect(GameConstants.stars), isTrue);
-    expect(max.topazes, 0);
-    expect(max.coins, 1000);
-    max.onAppPaused();
+    expect(max.topazes, 6);
+  });
+
+  test('skins start classic and a roll buys, selects, and saves a new skin',
+      () async {
+    final game = await open(initial.copyWith(topazes: 10));
+    expect(game.selectedSkin, GameConstants.defaultSkin);
+    expect(game.ownsSkin(GameConstants.defaultSkin), isTrue);
+    expect(game.canRoll(GameConstants.skinCommon), isTrue);
+
+    final result = game.rollSkin(GameConstants.skinCommon);
+    expect(result.skinId, 'schoolboy');
+    expect(result.duplicate, isFalse);
+    expect(result.refund, 0);
+    expect(game.topazes, 0);
+    expect(game.ownsSkin('schoolboy'), isTrue);
+    expect(game.selectedSkin, 'schoolboy');
+    game.onAppPaused();
     await Future<void>.delayed(Duration.zero);
-    expect(saves.load(now).selectedEffect, GameConstants.stars);
-    expect(saves.load(now).ownedEffects, contains(GameConstants.stars));
+    expect(saves.load(now).ownedSkins, contains('schoolboy'));
+    expect(saves.load(now).selectedSkin, 'schoolboy');
+  });
+
+  test('duplicate roll refunds 75 percent of the price', () async {
+    final game = await open(initial.copyWith(topazes: 10, ownedSkins: {
+      GameConstants.defaultSkin,
+      'fried',
+      'schoolboy',
+    }));
+    final result = game.rollSkin(GameConstants.skinCommon);
+    expect(result.skinId, 'schoolboy');
+    expect(result.duplicate, isTrue);
+    expect(result.refund, 7);
+    expect(game.topazes, 7);
+    expect(game.ownedSkins.length, 3);
+  });
+
+  test('christmas skin is free before the deadline and locked after it',
+      () async {
+    final game = await open(initial);
+    expect(game.isChristmasAvailable, isTrue);
+    game.claimChristmasSkin();
+    expect(game.ownsSkin(GameConstants.christmasSkinId), isTrue);
+    expect(game.selectedSkin, GameConstants.christmasSkinId);
+    expect(game.isChristmasAvailable, isFalse);
+
+    now = DateTime(2027, 1, 2);
+    final late = await open(initial);
+    expect(late.isChristmasAvailable, isFalse);
+    late.claimChristmasSkin();
+    expect(late.ownsSkin(GameConstants.christmasSkinId), isFalse);
   });
 
   test(
       'buffs stack, power the correct income, extend with the clock, and expire',
       () async {
-    final noAuto = await open(initial.copyWith(topazes: 20));
-    expect(noAuto.buyBuff(GameConstants.catNap), isFalse);
-    noAuto.onAppPaused();
-    await Future<void>.delayed(Duration.zero);
-
     final game =
-        await open(initial.copyWith(topazes: 200, totalTaps: 5500, upgrades: {
+        await open(initial.copyWith(topazes: 300, totalTaps: 5500, upgrades: {
       GameConstants.autoPaw: 2,
       GameConstants.buffClock: 10,
       GameConstants.purrMult: 1,
@@ -195,9 +229,6 @@ void main() {
     expect(game.autoRate, closeTo(8.25, .0001));
     expect(game.buyBuff(GameConstants.luckyWhisker), isTrue);
     expect(game.critChance, 1);
-    final before = game.coins;
-    expect(game.buyBuff(GameConstants.catNap), isTrue);
-    expect(game.coins - before, closeTo(2.75 * 1800, .0001));
 
     for (var extend = 0; extend < 12; extend++) {
       expect(game.buyBuff(GameConstants.goldenPaw), isTrue);
@@ -272,8 +303,8 @@ void main() {
       activeBuffs: {
         GameConstants.goldenPaw: now.add(const Duration(seconds: 45))
       },
-      selectedEffect: GameConstants.hearts,
-      ownedEffects: {GameConstants.sparks, GameConstants.hearts},
+      selectedSkin: 'fried',
+      ownedSkins: {'fried', 'boss'},
     ));
     await game.resetProgress();
     expect(game.onboardingDone, isFalse);
@@ -281,7 +312,8 @@ void main() {
     expect(saves.load(now).totalTaps, 0);
     expect(saves.load(now).coins, 0);
     expect(saves.load(now).activeBuffs, isEmpty);
-    expect(saves.load(now).ownedEffects, {GameConstants.sparks});
+    expect(saves.load(now).ownedSkins, {GameConstants.defaultSkin});
+    expect(saves.load(now).selectedSkin, GameConstants.defaultSkin);
     expect(saves.load(now).themeMode, ThemeMode.system);
 
     for (final invalid in ['{', '[]', '{"version":99,"coins":700}']) {

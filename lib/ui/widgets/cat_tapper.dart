@@ -99,6 +99,8 @@ class _CatTapperState extends State<CatTapper> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final name = context.select((GameController game) => game.catName);
+    final skinId = context.select((GameController game) => game.selectedSkin);
+    final asset = GameConstants.skins[skinId]?.$1 ?? GameConstants.catAsset;
     final glow = Theme.of(context).colorScheme.primaryContainer;
     return SizedBox.square(
       dimension: widget.size,
@@ -128,10 +130,13 @@ class _CatTapperState extends State<CatTapper> with TickerProviderStateMixin {
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation: Listenable.merge([_breath, _squash, _shake]),
-                  child: const Image(
-                      image: AssetImage(GameConstants.catAsset),
-                      fit: BoxFit.contain,
-                      excludeFromSemantics: true),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: Image(
+                        image: AssetImage(asset),
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true),
+                  ),
                   builder: (context, sprite) {
                     final breath =
                         1 + .02 * Curves.easeInOut.transform(_breath.value);

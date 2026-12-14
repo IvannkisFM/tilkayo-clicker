@@ -13,5 +13,4 @@ class BuffDef {
   String get description => AppStrings.buffDescriptions[id]!;
   int get price => GameConstants.buffs[id]!.$1;
   Duration get duration => GameConstants.buffs[id]!.$2;
-  bool get isInstant => duration == Duration.zero;
 }

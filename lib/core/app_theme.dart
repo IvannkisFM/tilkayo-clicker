@@ -12,7 +12,12 @@ abstract final class AppTheme {
 
   static ThemeData build(String paletteId, Brightness brightness) {
     final scheme = colors(paletteId, brightness);
-    final theme = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final theme = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: GameConstants.fontFamily,
+      fontFamilyFallback: const [GameConstants.fontFamilyFallback],
+    );
     final text = theme.textTheme;
     final buttons = ButtonStyle(
       minimumSize: const WidgetStatePropertyAll(
@@ -50,5 +55,7 @@ abstract final class AppTheme {
   }
 
   static TextStyle? _bold(TextStyle? base) => base?.copyWith(
-      fontFamily: GameConstants.fontFamily, fontWeight: FontWeight.w700);
+      fontFamily: GameConstants.fontFamily,
+      fontFamilyFallback: const [GameConstants.fontFamilyFallback],
+      fontWeight: FontWeight.w700);
 }

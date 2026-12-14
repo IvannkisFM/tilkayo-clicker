@@ -1,7 +1,7 @@
 name: tiltap
 description: Уютный Android-кликер про кота Тилкайо.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.6.0
@@ -29,7 +29,12 @@ flutter:
   assets:
     - assets/images/tilkayo_cat.png
     - assets/fonts/OFL.txt
+    - assets/fonts/COPYRIGHT.txt
+    - assets/skins/
   fonts:
+    - family: VippClass
+      fonts:
+        - asset: assets/fonts/VippClass.ttf
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito-SemiBold.ttf

@@ -12,8 +12,8 @@ class GameState {
     required this.catName,
     required this.upgrades,
     required this.activeBuffs,
-    required this.ownedEffects,
-    required this.selectedEffect,
+    required this.ownedSkins,
+    required this.selectedSkin,
     required this.paletteId,
     required this.themeMode,
     required this.notificationsEnabled,
@@ -37,8 +37,8 @@ class GameState {
         upgrades: Map.unmodifiable(
             {for (final id in GameConstants.upgrades.keys) id: 0}),
         activeBuffs: const {},
-        ownedEffects: const {GameConstants.sparks},
-        selectedEffect: GameConstants.sparks,
+        ownedSkins: const {GameConstants.defaultSkin},
+        selectedSkin: GameConstants.defaultSkin,
         paletteId: GameConstants.warm,
         themeMode: ThemeMode.system,
         notificationsEnabled: false,
@@ -79,15 +79,15 @@ class GameState {
       }
     }
 
-    final savedEffects = json['ownedEffects'];
-    final ownedEffects = {
-      GameConstants.sparks,
-      if (savedEffects is List)
-        ...savedEffects
+    final savedSkins = json['ownedSkins'];
+    final ownedSkins = {
+      GameConstants.defaultSkin,
+      if (savedSkins is List)
+        ...savedSkins
             .whereType<String>()
-            .where(GameConstants.effects.containsKey),
+            .where(GameConstants.skins.containsKey),
     };
-    final selected = json['selectedEffect'];
+    final selected = json['selectedSkin'];
     final palette = json['paletteId'];
     final catName = json['catName'];
     final lastPushDate = json['lastPushDate'];
@@ -100,10 +100,10 @@ class GameState {
           : AppStrings.catNameHint,
       upgrades: Map.unmodifiable(upgrades),
       activeBuffs: Map.unmodifiable(activeBuffs),
-      ownedEffects: Set.unmodifiable(ownedEffects),
-      selectedEffect: selected is String && ownedEffects.contains(selected)
+      ownedSkins: Set.unmodifiable(ownedSkins),
+      selectedSkin: selected is String && ownedSkins.contains(selected)
           ? selected
-          : GameConstants.sparks,
+          : GameConstants.defaultSkin,
       paletteId:
           palette is String && GameConstants.paletteSeeds.containsKey(palette)
               ? palette
@@ -131,8 +131,8 @@ class GameState {
   final String catName;
   final Map<String, int> upgrades;
   final Map<String, DateTime> activeBuffs;
-  final Set<String> ownedEffects;
-  final String selectedEffect;
+  final Set<String> ownedSkins;
+  final String selectedSkin;
   final String paletteId;
   final ThemeMode themeMode;
   final bool notificationsEnabled;
@@ -152,8 +152,8 @@ class GameState {
     String? catName,
     Map<String, int>? upgrades,
     Map<String, DateTime>? activeBuffs,
-    Set<String>? ownedEffects,
-    String? selectedEffect,
+    Set<String>? ownedSkins,
+    String? selectedSkin,
     String? paletteId,
     ThemeMode? themeMode,
     bool? notificationsEnabled,
@@ -176,10 +176,9 @@ class GameState {
         activeBuffs: activeBuffs == null
             ? this.activeBuffs
             : Map.unmodifiable(activeBuffs),
-        ownedEffects: ownedEffects == null
-            ? this.ownedEffects
-            : Set.unmodifiable(ownedEffects),
-        selectedEffect: selectedEffect ?? this.selectedEffect,
+        ownedSkins:
+            ownedSkins == null ? this.ownedSkins : Set.unmodifiable(ownedSkins),
+        selectedSkin: selectedSkin ?? this.selectedSkin,
         paletteId: paletteId ?? this.paletteId,
         themeMode: themeMode ?? this.themeMode,
         notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
@@ -204,8 +203,8 @@ class GameState {
         'upgrades': upgrades,
         'activeBuffs': activeBuffs.map(
             (id, endsAt) => MapEntry(id, endsAt.toUtc().toIso8601String())),
-        'ownedEffects': ownedEffects.toList(),
-        'selectedEffect': selectedEffect,
+        'ownedSkins': ownedSkins.toList(),
+        'selectedSkin': selectedSkin,
         'paletteId': paletteId,
         'themeMode': themeMode.name,
         'notificationsEnabled': notificationsEnabled,

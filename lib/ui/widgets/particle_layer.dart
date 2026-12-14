@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../core/constants.dart';
 import '../../logic/game_controller.dart';
 import 'floating_text_layer.dart';
 
@@ -76,7 +75,6 @@ class _ParticleLayerState extends State<ParticleLayer>
         final angle = _random.nextDouble() * math.pi * 2;
         final speed = 52 + _random.nextDouble() * 100;
         _particles.add(_TapParticle(
-          effect: event.effectId,
           origin: event.position,
           velocity:
               Offset(math.cos(angle) * speed, math.sin(angle) * speed - 44),
@@ -142,7 +140,6 @@ class _ParticleLayerState extends State<ParticleLayer>
 
 class _TapParticle {
   const _TapParticle({
-    required this.effect,
     required this.origin,
     required this.velocity,
     required this.bornAt,
@@ -151,7 +148,6 @@ class _TapParticle {
     required this.angle,
   });
 
-  final String effect;
   final Offset origin;
   final Offset velocity;
   final int bornAt;
@@ -201,45 +197,13 @@ class _TapEffectsPainter extends CustomPainter {
       Canvas canvas, Paint paint, _TapParticle particle, double opacity) {
     final radius = particle.radius;
     paint.style = PaintingStyle.fill;
-    switch (particle.effect) {
-      case GameConstants.hearts:
-        paint.color = const Color(0xffee6b9a).withValues(alpha: opacity);
-        final heart = Path()..moveTo(0, radius);
-        heart.cubicTo(-2 * radius, -.15 * radius, -radius, -1.6 * radius, 0,
-            -.6 * radius);
-        heart.cubicTo(
-            radius, -1.6 * radius, 2 * radius, -.15 * radius, 0, radius);
-        canvas.drawPath(heart, paint);
-      case GameConstants.bubbles:
-        paint.color = const Color(0xff9ad8ef).withValues(alpha: opacity * .3);
-        canvas.drawCircle(Offset.zero, radius, paint);
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.3
-          ..color = const Color(0xff5aaecd).withValues(alpha: opacity * .7);
-        canvas.drawCircle(Offset.zero, radius, paint);
-      case GameConstants.stars:
-        paint.color = const Color(0xffffc635).withValues(alpha: opacity);
-        final star = Path();
-        for (var i = 0; i < 10; i++) {
-          final a = particle.angle + i * math.pi / 5;
-          final distance = i.isEven ? radius : radius * .46;
-          final point = Offset(math.cos(a), math.sin(a)) * distance;
-          if (i == 0) {
-            star.moveTo(point.dx, point.dy);
-          } else {
-            star.lineTo(point.dx, point.dy);
-          }
-        }
-        canvas.drawPath(star..close(), paint);
-      default:
-        final alongRay =
-            Offset(math.cos(particle.angle), math.sin(particle.angle));
-        paint
-          ..color = const Color(0xffe6ac36).withValues(alpha: opacity)
-          ..strokeWidth = 2.2;
-        canvas.drawLine(Offset.zero, alongRay * (radius + 3), paint);
-    }
+    final alongRay = Offset(math.cos(particle.angle), math.sin(particle.angle));
+    paint
+      ..color = const Color(0xffe6ac36).withValues(alpha: opacity)
+      ..strokeWidth = 2.2
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset.zero, alongRay * (radius + 3), paint);
   }
 
   @override

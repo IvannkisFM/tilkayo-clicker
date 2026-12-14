@@ -42,7 +42,7 @@ void main() {
   }
 
   testWidgets(
-      'first launch accepts an empty name, taps, and exposes all three tabs',
+      'first launch accepts an empty name, taps, and exposes all four tabs',
       (tester) async {
     final game = await launch(
         tester, GameState.fresh(now).copyWith(hapticsEnabled: false));
@@ -66,6 +66,11 @@ void main() {
     await tester.pump();
     expect(find.text(AppStrings.upgradeNames[GameConstants.tapPower]!),
         findsOneWidget);
+    await tester
+        .tap(find.widgetWithText(NavigationDestination, AppStrings.tabSkins));
+    await tester.pump();
+    expect(find.text(AppStrings.skinsTitle), findsOneWidget);
+    expect(find.text(AppStrings.rollSection), findsOneWidget);
     await close(tester, game);
   });
 
@@ -211,6 +216,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(game.totalTaps, 340);
     expect(find.text(AppStrings.autoclickerTitle), findsOneWidget);
+    await close(tester, game);
+  });
+
+  testWidgets('skin roll runs the reel and shows the result', (tester) async {
+    final game = await launch(
+        tester,
+        GameState.fresh(now).copyWith(
+          onboardingDone: true,
+          hapticsEnabled: false,
+          topazes: 10,
+        ));
+    await tester
+        .tap(find.widgetWithText(NavigationDestination, AppStrings.tabSkins));
+    await tester.pump();
+    await tester.tap(find.text(AppStrings.rollButton).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 5000));
+    await tester.pump();
+    expect(find.textContaining('Выпал:'), findsOneWidget);
+    expect(game.topazes, 0);
     await close(tester, game);
   });
 

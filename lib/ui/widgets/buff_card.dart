@@ -18,7 +18,6 @@ class BuffCard extends StatelessWidget {
     final status = context.select((GameController game) => (
           remaining: game.buffSecondsLeft(buff.id),
           canBuy: game.canBuyBuff(buff.id),
-          hasAutoRate: game.autoRate > 0,
           duration: game.buffDuration(buff),
         ));
     final theme = Theme.of(context);
@@ -61,9 +60,7 @@ class BuffCard extends StatelessWidget {
                     isActive
                         ? AppStrings.buffTimeLeft(
                             formatDuration(status.remaining))
-                        : buff.isInstant
-                            ? AppStrings.instant
-                            : formatDuration(status.duration.inSeconds),
+                        : formatDuration(status.duration.inSeconds),
                     style: theme.textTheme.bodySmall?.copyWith(
                         color: isActive
                             ? colors.primary
@@ -79,10 +76,6 @@ class BuffCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (buff.isInstant && !status.hasAutoRate)
-              Text(AppStrings.noAutopaw,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colors.onSurfaceVariant)),
           ],
         ),
       ),

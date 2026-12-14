@@ -14,7 +14,6 @@ import '../data/repositories/save_repository.dart';
 import '../services/haptics.dart';
 import '../services/notification_service.dart';
 import 'buffs_catalog.dart';
-import 'effects_catalog.dart';
 import 'offline_calculator.dart';
 import 'tap_rate_guard.dart';
 import 'upgrades_catalog.dart';
@@ -32,13 +31,11 @@ class TapEvent {
     required this.position,
     required this.gain,
     required this.isCritical,
-    required this.effectId,
   });
 
   final Offset position;
   final double gain;
   final bool isCritical;
-  final String effectId;
 }
 
 class GameController extends ChangeNotifier {
@@ -79,7 +76,7 @@ class GameController extends ChangeNotifier {
   bool get onboardingDone => _state.onboardingDone;
   bool get notificationsEnabled => _state.notificationsEnabled;
   bool get hapticsEnabled => _state.hapticsEnabled;
-  String get selectedEffect => _state.selectedEffect;
+  String get selectedSkin => _state.selectedSkin;
   bool get isForeground => _active;
   OfflineReward? get pendingOffline => _state.pendingOffline;
 
@@ -199,11 +196,8 @@ class GameController extends ChangeNotifier {
           .map((upgrade) => upgrade.id));
       _state = _state.copyWith(notifiedLevel: level);
     }
-    _tapEvents.value = TapEvent(
-        position: localPosition,
-        gain: gain,
-        isCritical: critical,
-        effectId: selectedEffect);
+    _tapEvents.value =
+        TapEvent(position: localPosition, gain: gain, isCritical: critical);
     GameHaptics.tap(enabled: hapticsEnabled, critical: critical);
     _changed();
   }
@@ -270,10 +264,8 @@ class GameController extends ChangeNotifier {
     final def = buffsCatalog[id];
     return def != null &&
         topazes >= def.price &&
-        (def.isInstant
-            ? autoRate > 0
-            : (_state.activeBuffs[id]?.difference(_clock()) ?? Duration.zero) <
-                GameConstants.maxBuffDuration);
+        (_state.activeBuffs[id]?.difference(_clock()) ?? Duration.zero) <
+            GameConstants.maxBuffDuration;
   }
 
   bool buyBuff(String id) {
@@ -282,45 +274,79 @@ class GameController extends ChangeNotifier {
     _advanceTime(now);
     final def = buffsCatalog[id]!;
     _state = _state.copyWith(topazes: topazes - def.price);
-    if (def.isInstant) {
-      _earn(autoRateBase * GameConstants.catNapIncomeTime.inSeconds);
-    } else {
-      final base = _state.activeBuffs[id] ?? now;
-      final extended = base.add(buffDuration(def));
-      final cap = now.add(GameConstants.maxBuffDuration);
-      _state = _state.copyWith(activeBuffs: {
-        ..._state.activeBuffs,
-        id: extended.isBefore(cap) ? extended : cap
-      });
-    }
+    final base = _state.activeBuffs[id] ?? now;
+    final extended = base.add(buffDuration(def));
+    final cap = now.add(GameConstants.maxBuffDuration);
+    _state = _state.copyWith(activeBuffs: {
+      ..._state.activeBuffs,
+      id: extended.isBefore(cap) ? extended : cap
+    });
     GameHaptics.selection(hapticsEnabled);
     _changed();
     return true;
   }
 
-  bool ownsEffect(String id) => _state.ownedEffects.contains(id);
+  // ---- Скины ----
 
-  bool canBuyOrSelectEffect(String id) {
-    final def = effectsCatalog[id];
-    if (def == null || selectedEffect == id) return false;
-    return ownsEffect(id) ||
-        (def.inTopazes ? topazes >= def.price : coins >= def.price);
+  bool ownsSkin(String id) => _state.ownedSkins.contains(id);
+  Iterable<String> get ownedSkins => _state.ownedSkins;
+
+  bool get isChristmasAvailable {
+    if (ownsSkin(GameConstants.christmasSkinId)) return false;
+    final deadline = DateTime.tryParse(GameConstants.christmasLastDay);
+    return deadline != null && _clock().isBefore(deadline);
   }
 
-  bool buyOrSelectEffect(String id) {
-    if (!canBuyOrSelectEffect(id)) return false;
-    final def = effectsCatalog[id]!;
-    if (!ownsEffect(id)) {
-      _state = _state.copyWith(
-        ownedEffects: {..._state.ownedEffects, id},
-        coins: def.inTopazes ? coins : coins - def.price,
-        topazes: def.inTopazes ? topazes - def.price : topazes,
-      );
-    }
-    _state = _state.copyWith(selectedEffect: id);
+  void selectSkin(String id) {
+    if (!ownsSkin(id) || id == selectedSkin) return;
+    _state = _state.copyWith(selectedSkin: id);
     GameHaptics.selection(hapticsEnabled);
     _changed();
-    return true;
+  }
+
+  void claimChristmasSkin() {
+    if (!isChristmasAvailable) return;
+    _state = _state.copyWith(
+      ownedSkins: {..._state.ownedSkins, GameConstants.christmasSkinId},
+      selectedSkin: GameConstants.christmasSkinId,
+    );
+    GameHaptics.selection(hapticsEnabled);
+    _commit();
+  }
+
+  bool canRoll(String rarity) =>
+      GameConstants.rollPrices.containsKey(rarity) &&
+      topazes >= GameConstants.rollPrices[rarity]! &&
+      _rollableSkins(rarity).isNotEmpty;
+
+  List<String> _rollableSkins(String rarity) => GameConstants.skins.entries
+      .where((entry) => entry.value.$2 == rarity && entry.value.$3)
+      .map((entry) => entry.key)
+      .toList();
+
+  /// Ролл редкости из [rarity]: возвращает (id скина, дубликат?, возврат топазов).
+  /// Скин выбирается равномерно из всех роллируемых скинов этой редкости;
+  /// дубликат не выдаётся, вместо этого возвращается [duplicateRefundPercent].
+  ({String skinId, bool duplicate, int refund}) rollSkin(String rarity) {
+    if (!canRoll(rarity)) return (skinId: '', duplicate: false, refund: 0);
+    final pool = _rollableSkins(rarity);
+    final rolled = pool[_random.nextInt(pool.length)];
+    final price = GameConstants.rollPrices[rarity]!;
+    _state = _state.copyWith(topazes: topazes - price);
+    if (ownsSkin(rolled)) {
+      final refund = price * GameConstants.duplicateRefundPercent ~/ 100;
+      _state = _state.copyWith(topazes: topazes + refund);
+      GameHaptics.selection(hapticsEnabled);
+      _commit();
+      return (skinId: rolled, duplicate: true, refund: refund);
+    }
+    _state = _state.copyWith(
+      ownedSkins: {..._state.ownedSkins, rolled},
+      selectedSkin: rolled,
+    );
+    GameHaptics.selection(hapticsEnabled);
+    _commit();
+    return (skinId: rolled, duplicate: false, refund: 0);
   }
 
   void setName(String name) {
